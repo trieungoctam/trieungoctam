@@ -8,27 +8,6 @@
 I design and build production-grade AI agents and multi-agent systems: complex agent workflows, LLM
 evaluation, and the backend orchestration around them.
 
-## 🏭 Now building: [product-factory](https://github.com/trieungoctam/product-factory)
-
-A production line for growth bets, built as agent skills. Agents find what is worth building, build it and
-test whether it worked, with whichever coding agents you already have. People decide at every gate, and every
-number comes from a script anyone can re-run.
-
-<p align="center">
-  <a href="https://github.com/trieungoctam/product-factory">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trieungoctam/product-factory/main/docs/assets/flow-dark.svg">
-      <img alt="The product-factory loop: discover, build, experiment, and learning back to the start." src="https://raw.githubusercontent.com/trieungoctam/product-factory/main/docs/assets/flow-light.svg" width="100%">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/trieungoctam/product-factory">Repository</a> ·
-  <a href="https://github.com/trieungoctam/product-factory/releases/latest">Latest release</a> ·
-  <a href="https://github.com/trieungoctam/product-factory/tree/main/docs">Docs</a>
-</p>
-
 ## 🤖 How I work with agents
 
 - **Workflow skills, not role skills.** I dropped the "backend engineer", "frontend engineer" style skills.
