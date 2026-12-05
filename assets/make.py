@@ -24,20 +24,20 @@ DOTS = 40  # the dotted leaders end in one column
 
 def step(n, verb, what):
     pad = "." * max(3, DOTS - len(what))
-    return [(f"  [{n}/5] ", "muted"), (f"{verb:<9}", "step"), (f"{what} ", "ink"), (pad, "muted"), (" ok", "ok")]
+    return [(f"  [{n}/5] ", "muted"), (f"{verb:<10}", "step"), (f"{what} ", "ink"), (pad, "muted"), (" ok", "ok")]
 
 
 # Each line is a list of (text, colour) pieces.
 LINES = [
     [("$ ", "prompt"), ("git clone https://github.com/trieungoctam/trieungoctam && cd trieungoctam", "ink")],
     [("$ ", "prompt"), ("make dynamite", "ink")],
-    step(1, "resolve", "Triệu Ngọc Tâm · PTIT, Hà Nội"),
-    step(2, "compile", "agentic applications"),
-    step(3, "link", "Python · NestJS · FastAPI · C++"),
-    step(4, "test", "LLM evaluation · agent workflows"),
-    step(5, "ship", "chatbots & automation"),
+    step(1, "resolve", "Triệu Tâm · Product @ BIVA · Hà Nội"),
+    step(2, "discover", "the user problem, not the tech"),
+    step(3, "build", "voice bots · agentic booking"),
+    step(4, "verify", "fail-closed: never confirm a guess"),
+    step(5, "ship", "real calls, measured by transcripts"),
     [("  ✓ build passed", "ok"), ("  ·  artifact: ", "muted"), ("dynamite", "accent"),
-     (" (agentic application developer)", "muted")],
+     (" (product builder · voice AI & agents)", "muted")],
 ]
 
 
@@ -84,9 +84,10 @@ def banner(theme):
     W, H = 1280, 420
     x0, y0, lh = 64, 112, 32
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-         'aria-label="A terminal builds the profile: make dynamite resolves Triệu Ngọc Tâm at PTIT, Hà Nội, compiles '
-         'agentic applications, links Python, NestJS, FastAPI and C++, tests LLM evaluation and agent workflows, '
-         'ships chatbots and automation. Build passed: artifact dynamite, agentic application developer.">']
+         'aria-label="A terminal builds the profile: make dynamite resolves Triệu Tâm, Product at BIVA in Hà Nội, '
+         'discovers the user problem, builds voice bots and agentic booking, verifies fail-closed so it never '
+         'confirms a guess, ships to real calls measured by transcripts. Build passed: artifact dynamite, '
+         'product builder for voice AI and agents.">']
     o.append("<style>"
              ".l{animation:in .35s ease-out both}"
              ".t0{clip-path:url(#t0)}.t1{clip-path:url(#t1)}"
@@ -104,7 +105,7 @@ def banner(theme):
     for i, c in enumerate(t["dots"]):
         o.append(f'<circle cx="{52 + i * 22}" cy="41" r="7" fill="{c}"/>')
     o.append(f'<text x="{W / 2:.0f}" y="46" font-family="{MONO}" font-size="14" fill="{t["muted"]}" '
-             'text-anchor="middle">dynamite@build: ~/trieungoctam</text>')
+             'text-anchor="middle">dynamite@biva: ~/product</text>')
 
     # The two commands are typed: a clip that widens with the text. Static renderers ignore the animation and
     # show the whole line; the lines below fade in after the last command.
