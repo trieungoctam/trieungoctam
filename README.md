@@ -1,5 +1,7 @@
 <p align="center">
   <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/banner-mobile-dark.svg">
+    <source media="(max-width: 600px)" srcset="assets/banner-mobile-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
     <img alt="A terminal builds the profile: make dynamite resolves Triệu Tâm, Product at BIVA in Hà Nội, discovers the user problem, builds voice bots and agentic booking, verifies fail-closed so it never confirms a guess, ships to real calls measured by transcripts. A stick of dynamite burns its fuse during the build and goes off as SHIPPED." src="assets/banner-light.svg" width="100%">
   </picture>

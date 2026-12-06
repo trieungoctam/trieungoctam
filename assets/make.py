@@ -142,11 +142,65 @@ def banner(theme):
     return "\n".join(o) + "\n"
 
 
+MOBILE = [
+    [("$ ", "prompt"), ("make dynamite", "ink")],
+    [("✓ ", "ok"), ("resolve   ", "step"), ("Triệu Tâm · BIVA", "ink")],
+    [("✓ ", "ok"), ("discover  ", "step"), ("user problem", "ink")],
+    [("✓ ", "ok"), ("build     ", "step"), ("voice bots", "ink")],
+    [("✓ ", "ok"), ("verify    ", "step"), ("fail-closed", "ink")],
+    [("✓ ", "ok"), ("ship      ", "step"), ("real calls", "ink")],
+    [("build passed", "ok")],
+    [("artifact: ", "muted"), ("dynamite", "accent")],
+    [("product builder · voice AI", "muted")],
+]
+
+
+def banner_mobile(theme):
+    """A tall, short-line version for narrow screens: the same build, about three times larger there."""
+    t = THEMES[theme]
+    W, H, x0, size = 600, 540, 44, 24
+    ys = [104, 156, 196, 236, 276, 316, 372, 408, 444]
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+         'aria-label="make dynamite: resolve Triệu Tâm at BIVA, discover the user problem, build voice bots, verify '
+         'fail-closed, ship to real calls. Build passed: dynamite, product builder for voice AI.">']
+    o.append("<style>"
+             ".l{animation:in .35s ease-out both}"
+             "@keyframes in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}"
+             ".c{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}"
+             "@media (prefers-reduced-motion: reduce){.l,.c{animation:none}.m{display:none}}"
+             "</style>")
+    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="{t["bg"]}"/>')
+    o.append(f'<rect x="16" y="16" width="{W - 32}" height="{H - 32}" rx="16" fill="{t["win"]}" stroke="{t["frame"]}"/>')
+    o.append(f'<path d="M17,58 L17,32 Q17,17 32,17 L{W - 32},17 Q{W - 17},17 {W - 17},32 L{W - 17},58 Z" '
+             f'fill="{t["bar"]}"/>')
+    o.append(f'<line x1="16" y1="58" x2="{W - 16}" y2="58" stroke="{t["frame"]}"/>')
+    for i, c in enumerate(t["dots"]):
+        o.append(f'<circle cx="{44 + i * 24}" cy="37" r="8" fill="{c}"/>')
+    delay = 0.3
+    for i, (pieces, y) in enumerate(zip(MOBILE, ys)):
+        assert sum(len(s) for s, _ in pieces) <= 28, pieces  # stays left of the dynamite
+        spans = ""
+        for s, c in pieces:
+            bold = ' font-weight="700"' if i >= 6 and c in ("ok", "accent") else ""
+            spans += f'<tspan fill="{t[c]}"{bold}>{escape(s)}</tspan>'
+        o.append(f'<text class="l" style="animation-delay:{delay:.2f}s" x="{x0}" y="{y}" font-family="{MONO}" '
+                 f'font-size="{size}" xml:space="preserve">{spans}</text>')
+        delay += 0.6 if i == 0 else 0.4
+    o.append(f'<g class="l" style="animation-delay:{delay:.2f}s">'
+             f'<text x="{x0}" y="490" font-family="{MONO}" font-size="{size}" fill="{t["prompt"]}">$</text>'
+             f'<rect class="c" x="{x0 + 26}" y="469" width="13" height="26" fill="{t["ink"]}"/></g>')
+    o.append('<g transform="translate(-196,124) scale(0.65)">')
+    o += dynamite(t, delay)
+    o.append("</g></svg>")
+    return "\n".join(o) + "\n"
+
+
 def main():
     here = Path(__file__).resolve().parent
     for theme in THEMES:
         (here / f"banner-{theme}.svg").write_text(banner(theme), encoding="utf-8")
-        print(f"wrote assets/banner-{theme}.svg")
+        (here / f"banner-mobile-{theme}.svg").write_text(banner_mobile(theme), encoding="utf-8")
+        print(f"wrote assets/banner-{theme}.svg and assets/banner-mobile-{theme}.svg")
 
 
 if __name__ == "__main__":
