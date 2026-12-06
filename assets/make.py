@@ -1,329 +1,405 @@
 #!/usr/bin/env python3
-"""Draw assets/banner-light.svg and assets/banner-dark.svg: the profile as a build log.
+"""Draw every picture of the profile README, in light, dark and mobile (< 600 px) variants.
 
-    python3 assets/make.py
+    python3 assets/make.py                    all pictures
+    python3 assets/make.py --fetch            refresh assets/contributions.json first (GitHub GraphQL)
+    python3 assets/make.py --history-only     only the shipping-cadence pictures (the daily workflow)
 
-Standard library only. Edit here, not in the SVG files. The lines appear one by one (CSS animation inside the
-SVG, which GitHub renders); with reduced motion they show at once.
+Standard library only. Edit here, not in the SVG files. The look is a product page: cards, one accent colour,
+system sans-serif. Parts fade in one after another; with reduced motion, or where SVG animation does not run,
+the finished picture shows at once.
 """
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+from datetime import date as Date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-MONO = "ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, monospace"
+SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif"
+MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 THEMES = {
-    "light": {"bg": "#f6f8fa", "win": "#ffffff", "bar": "#eef1f5", "frame": "#d0d7de", "ink": "#1f2328",
-              "muted": "#59636e", "prompt": "#8250df", "step": "#0969da", "ok": "#1a7f37", "accent": "#bc4c00",
-              "dots": ("#ff5f57", "#febc2e", "#28c840")},
-    "dark": {"bg": "#0d1117", "win": "#0d1117", "bar": "#161b22", "frame": "#30363d", "ink": "#e6edf3",
-             "muted": "#9198a1", "prompt": "#d2a8ff", "step": "#79c0ff", "ok": "#3fb950", "accent": "#ffa657",
-             "dots": ("#ff5f57", "#febc2e", "#28c840")},
+    "light": {"card": "#ffffff", "soft": "#f6f7f9", "line": "#e4e7ec", "ink": "#111827", "muted": "#4b5563",
+              "faint": "#6b7280", "accent": "#4f46e5", "accent_soft": "#eef2ff", "green": "#15803d",
+              "green_soft": "#dcfce7", "warm": "#b45309", "warm_soft": "#fef3c7", "on_accent": "#ffffff",
+              "levels": ["#eef0f4", "#6b72eb", "#5b5fe0", "#4338ca", "#2e2694"]},
+    "dark": {"card": "#0d1117", "soft": "#161b22", "line": "#30363d", "ink": "#e6edf3", "muted": "#b1bac4",
+             "faint": "#8b949e", "accent": "#a5b4fc", "accent_soft": "#1e1b4b", "green": "#4ade80",
+             "green_soft": "#052e16", "warm": "#fbbf24", "warm_soft": "#3b2a06", "on_accent": "#ffffff",
+             "levels": ["#1c2128", "#6366f1", "#818cf8", "#a5b4fc", "#c7d2fe"]},
 }
-
-DOTS = 40  # the dotted leaders end in one column
-
-
-def step(n, verb, what):
-    pad = "." * max(3, DOTS - len(what))
-    return [(f"  [{n}/5] ", "muted"), (f"{verb:<10}", "step"), (f"{what} ", "ink"), (pad, "muted"), (" ok", "ok")]
+DESK = 960  # desktop canvas: GitHub shows a README about 830 px wide, so text stays readable
+BUTTON = "#4f46e5"  # filled buttons and bot bubbles keep one indigo in both themes (white text, 6.3:1)
 
 
-# Each line is a list of (text, colour) pieces.
-LINES = [
-    [("$ ", "prompt"), ("git clone https://github.com/trieungoctam/trieungoctam && cd trieungoctam", "ink")],
-    [("$ ", "prompt"), ("make dynamite", "ink")],
-    step(1, "resolve", "Triệu Tâm · Product @ BIVA · Hà Nội"),
-    step(2, "discover", "the user problem, not the tech"),
-    step(3, "build", "voice bots · agentic booking"),
-    step(4, "verify", "fail-closed: never confirm a guess"),
-    step(5, "ship", "real calls, measured by transcripts"),
-    [("  ✓ build passed", "ok"), ("  ·  artifact: ", "muted"), ("dynamite", "accent"),
-     (" (product builder · voice AI & agents)", "muted")],
-]
+# ------------------------------------------------------------------------------------------------ drawing kit
+def width(text, size, bold=False):
+    """Rough rendered width of sans-serif text; used to wrap lines and to assert nothing overflows."""
+    return len(text) * size * (0.57 if bold else 0.53)
 
 
-def dynamite(t, boom):
-    """A stick of dynamite whose fuse burns while the build runs, then goes off as SHIPPED."""
-    o = []
-    cx, top = 1090, 196
-    fuse = f"M{cx + 72},104 C{cx + 60},150 {cx + 4},132 {cx},{top}"
-    o.append(f'<path d="{fuse}" fill="none" stroke="{t["muted"]}" stroke-width="3" stroke-linecap="round"/>')
-    o.append(f'<path class="m" d="{fuse}" fill="none" stroke="{t["win"]}" stroke-width="5" stroke-linecap="round" '
-             f'stroke-dasharray="140" stroke-dashoffset="140">'
-             f'<animate attributeName="stroke-dashoffset" from="140" to="0" begin="0.3s" dur="{boom - 0.3:.2f}s" '
-             'fill="freeze"/></path>')
-    for dx, h in ((-40, 0), (0, -6), (40, 0)):
-        x = cx + dx - 19
-        o.append(f'<rect x="{x}" y="{top + h}" width="38" height="{150 - h}" rx="9" fill="#e5484d"/>')
-        o.append(f'<rect x="{x}" y="{top + h + 22}" width="38" height="9" fill="#b42330"/>')
-        o.append(f'<rect x="{x}" y="{top + 116}" width="38" height="9" fill="#b42330"/>')
-    o.append(f'<rect x="{cx - 64}" y="{top + 58}" width="128" height="40" rx="6" fill="#fff7e6" stroke="#b42330" '
-             'stroke-width="2"/>')
-    o.append(f'<text x="{cx}" y="{top + 85}" font-family="{MONO}" font-size="20" font-weight="800" fill="#b42330" '
-             'text-anchor="middle">DYNAMITE</text>')
-    # the spark exists only while the animation runs: hidden in static renderers and with reduced motion
-    o.append(f'<circle class="m" r="7" fill="#ffd33d" opacity="0">'
-             f'<set attributeName="opacity" to="1" begin="0.3s"/><set attributeName="opacity" to="0" begin="{boom:.2f}s"/>'
-             f'<animateMotion path="{fuse}" begin="0.3s" dur="{boom - 0.3:.2f}s" fill="freeze"/>'
-             f'<animate attributeName="r" values="5;9;5" dur="0.3s" begin="0.3s" repeatCount="{int((boom - 0.3) / 0.3)}"/>'
-             '</circle>')
-    star = []
-    import math
-    for k in range(24):
-        r = 92 if k % 2 == 0 else 52
-        a = math.pi * 2 * k / 24
-        star.append(f"{cx + r * math.cos(a):.0f},{top + r * 0.62 * math.sin(a):.0f}")
-    o.append(f'<g class="l" style="animation-delay:{boom:.2f}s">'
-             f'<polygon points="{" ".join(star)}" fill="#ffd33d" stroke="#f0883e" stroke-width="3"/>'
-             f'<text x="{cx}" y="{top + 8}" font-family="{MONO}" font-size="22" font-weight="800" fill="#b42330" '
-             'text-anchor="middle">SHIPPED</text></g>')
-    return o
+def wrap(text, size, max_w, bold=False):
+    lines, cur = [], ""
+    for word in text.split():
+        nxt = f"{cur} {word}".strip()
+        if cur and width(nxt, size, bold) > max_w:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = nxt
+    return lines + [cur]
 
 
-def banner(theme):
-    t = THEMES[theme]
-    W, H = 1280, 420
-    x0, y0, lh = 64, 112, 32
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-         'aria-label="A terminal builds the profile: make dynamite resolves Triệu Tâm, Product at BIVA in Hà Nội, '
-         'discovers the user problem, builds voice bots and agentic booking, verifies fail-closed so it never '
-         'confirms a guess, ships to real calls measured by transcripts. Build passed: artifact dynamite, '
-         'product builder for voice AI and agents.">']
-    o.append("<style>"
-             ".l{animation:in .35s ease-out both}"
-             ".t0{clip-path:url(#t0)}.t1{clip-path:url(#t1)}"
-             "@keyframes in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}"
-             ".c{animation:blink 1s steps(1) infinite}"
-             "@keyframes blink{50%{opacity:0}}"
-             "@media (prefers-reduced-motion: reduce){.l,.c{animation:none}.t0,.t1{clip-path:none}.m{display:none}}"
-             "</style>")
-    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="{t["bg"]}"/>')
-    o.append(f'<rect x="24" y="20" width="{W - 48}" height="{H - 40}" rx="14" fill="{t["win"]}" '
-             f'stroke="{t["frame"]}"/>')
-    o.append(f'<path d="M25,62 L25,34 Q25,21 38,21 L{W - 38},21 Q{W - 25},21 {W - 25},34 L{W - 25},62 Z" '
-             f'fill="{t["bar"]}"/>')
-    o.append(f'<line x1="24" y1="62" x2="{W - 24}" y2="62" stroke="{t["frame"]}"/>')
-    for i, c in enumerate(t["dots"]):
-        o.append(f'<circle cx="{52 + i * 22}" cy="41" r="7" fill="{c}"/>')
-    o.append(f'<text x="{W / 2:.0f}" y="46" font-family="{MONO}" font-size="14" fill="{t["muted"]}" '
-             'text-anchor="middle">dynamite@biva: ~/product</text>')
+class Pic:
+    def __init__(self, theme, W, label):
+        self.t, self.W, self.out, self.delay = THEMES[theme], W, [], 0.15
+        self.label = label
 
-    # The two commands are typed: a clip that widens with the text. Static renderers ignore the animation and
-    # show the whole line; the lines below fade in after the last command.
-    delay, last, defs = 0.3, len(LINES) - 1, []
-    for i in (0, 1):
-        n = sum(len(s) for s, _ in LINES[i])
-        full, typing = n * 11.6 + 8, max(0.5, n * 0.016)
-        y = y0 + i * lh
-        defs.append(f'<clipPath id="t{i}"><rect x="{x0}" y="{y - 22}" height="30" width="{full:.0f}">'
-                    f'<animate attributeName="width" values="0;0;{full:.0f}" '
-                    f'keyTimes="0;{delay / (delay + typing):.3f};1" dur="{delay + typing:.2f}s" fill="freeze"/>'
-                    '</rect></clipPath>')
-        delay += typing + 0.35
-    o.append("<defs>" + "".join(defs) + "</defs>")
-    for i, pieces in enumerate(LINES):
-        y = y0 + i * lh + (10 if i >= 2 else 0) + (10 if i == last else 0)
-        spans = ""
-        for s, c in pieces:
-            bold = ' font-weight="700"' if i == last and c in ("ok", "accent") else ""
-            spans += f'<tspan fill="{t[c]}"{bold}>{escape(s)}</tspan>'
-        if i < 2:
-            o.append(f'<text class="t{i}" x="{x0}" y="{y}" font-family="{MONO}" font-size="19" '
-                     f'xml:space="preserve">{spans}</text>')
-            continue
-        o.append(f'<text class="l" style="animation-delay:{delay:.2f}s" x="{x0}" y="{y}" font-family="{MONO}" '
-                 f'font-size="19" xml:space="preserve">{spans}</text>')
-        delay += 0.45
-    y = y0 + len(LINES) * lh + 30
-    o.append(f'<g class="l" style="animation-delay:{delay:.2f}s">'
-             f'<text x="{x0}" y="{y}" font-family="{MONO}" font-size="19" fill="{t["prompt"]}">$</text>'
-             f'<rect class="c" x="{x0 + 22}" y="{y - 17}" width="11" height="21" fill="{t["ink"]}"/></g>')
-    o += dynamite(t, delay)
-    o.append("</svg>")
-    return "\n".join(o) + "\n"
+    def add(self, s):
+        self.out.append(s)
+
+    def text(self, x, y, s, size, color="ink", weight=400, anchor="start", mono=False, max_w=None):
+        if max_w is not None:
+            assert width(s, size, weight >= 600) <= max_w, f"text too wide: {s!r}"
+        fam = MONO if mono else SANS
+        self.add(f'<text x="{x:.0f}" y="{y:.0f}" font-family="{fam}" font-size="{size}" font-weight="{weight}" '
+                 f'fill="{self.t.get(color, color)}" text-anchor="{anchor}">{escape(s)}</text>')
+
+    def rect(self, x, y, w, h, fill, rx=12, stroke=None):
+        st = f' stroke="{self.t.get(stroke, stroke)}"' if stroke else ""
+        self.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" '
+                 f'fill="{self.t.get(fill, fill)}"{st}/>')
+
+    def pill(self, x, y, s, fg, bg, size=13, mono=True, dot=None):
+        w = width(s, size) * (1.12 if mono else 1) + 28 + (14 if dot else 0)
+        self.rect(x, y, w, 28, bg, rx=14)
+        tx = x + 14
+        if dot:
+            self.add(f'<circle cx="{x + 16}" cy="{y + 14}" r="4" fill="{self.t.get(dot, dot)}"/>')
+            tx += 12
+        self.text(tx, y + 19, s, size, fg, 600, mono=mono)
+        return w
+
+    def begin(self, step=0.35):
+        """Start a group that fades in after the previous one."""
+        self.add(f'<g class="f" style="animation-delay:{self.delay:.2f}s">')
+        self.delay += step
+
+    def end(self):
+        self.add("</g>")
+
+    def svg(self, H):
+        head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.W}" height="{H:.0f}" '
+                f'viewBox="0 0 {self.W} {H:.0f}" role="img" aria-label="{escape(self.label)}">'
+                "<style>.f{animation:f .5s ease-out both}"
+                "@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}"
+                "@media (prefers-reduced-motion: reduce){.f{animation:none}}</style>"
+                f'<rect x="0.5" y="0.5" width="{self.W - 1}" height="{H - 1:.0f}" rx="22" '
+                f'fill="{self.t["card"]}" stroke="{self.t["line"]}"/>')
+        return head + "\n" + "\n".join(self.out) + "\n</svg>\n"
 
 
-MOBILE = [
-    [("$ ", "prompt"), ("make dynamite", "ink")],
-    [("✓ ", "ok"), ("resolve   ", "step"), ("Triệu Tâm · BIVA", "ink")],
-    [("✓ ", "ok"), ("discover  ", "step"), ("user problem", "ink")],
-    [("✓ ", "ok"), ("build     ", "step"), ("voice bots", "ink")],
-    [("✓ ", "ok"), ("verify    ", "step"), ("fail-closed", "ink")],
-    [("✓ ", "ok"), ("ship      ", "step"), ("real calls", "ink")],
-    [("build passed", "ok")],
-    [("artifact: ", "muted"), ("dynamite", "accent")],
-    [("product builder · voice AI", "muted")],
-]
+# ------------------------------------------------------------------------------------------------ hero
+NAME, ROLE = "Triệu Ngọc Tâm", "Dynamite · product builder for voice AI & agentic systems"
+HEADLINE = "I build AI products that ship, and work for the person on the other end."
+CHIPS = [("Voice bots in production", "accent", "accent_soft"),
+         ("Verify-gated booking", "green", "green_soft"),
+         ("Evals as a product discipline", "warm", "warm_soft")]
+CALL = [("user", "Cho mình đặt 2 vé đi Hải Phòng sáng mai nhé."),
+        ("bot", "Chuyến 7:30 còn chỗ. Mình kiểm tra ghế rồi mới xác nhận nhé.")]
 
 
-def banner_mobile(theme):
-    """A tall, short-line version for narrow screens: the same build, about three times larger there."""
-    t = THEMES[theme]
-    W, H, x0, size = 600, 540, 44, 24
-    ys = [104, 156, 196, 236, 276, 316, 372, 408, 444]
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-         'aria-label="make dynamite: resolve Triệu Tâm at BIVA, discover the user problem, build voice bots, verify '
-         'fail-closed, ship to real calls. Build passed: dynamite, product builder for voice AI.">']
-    o.append("<style>"
-             ".l{animation:in .35s ease-out both}"
-             "@keyframes in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}"
-             ".c{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}"
-             "@media (prefers-reduced-motion: reduce){.l,.c{animation:none}.m{display:none}}"
-             "</style>")
-    o.append(f'<rect width="{W}" height="{H}" rx="20" fill="{t["bg"]}"/>')
-    o.append(f'<rect x="16" y="16" width="{W - 32}" height="{H - 32}" rx="16" fill="{t["win"]}" stroke="{t["frame"]}"/>')
-    o.append(f'<path d="M17,58 L17,32 Q17,17 32,17 L{W - 32},17 Q{W - 17},17 {W - 17},32 L{W - 17},58 Z" '
-             f'fill="{t["bar"]}"/>')
-    o.append(f'<line x1="16" y1="58" x2="{W - 16}" y2="58" stroke="{t["frame"]}"/>')
-    for i, c in enumerate(t["dots"]):
-        o.append(f'<circle cx="{44 + i * 24}" cy="37" r="8" fill="{c}"/>')
-    delay = 0.3
-    for i, (pieces, y) in enumerate(zip(MOBILE, ys)):
-        assert sum(len(s) for s, _ in pieces) <= 28, pieces  # stays left of the dynamite
-        spans = ""
-        for s, c in pieces:
-            bold = ' font-weight="700"' if i >= 6 and c in ("ok", "accent") else ""
-            spans += f'<tspan fill="{t[c]}"{bold}>{escape(s)}</tspan>'
-        o.append(f'<text class="l" style="animation-delay:{delay:.2f}s" x="{x0}" y="{y}" font-family="{MONO}" '
-                 f'font-size="{size}" xml:space="preserve">{spans}</text>')
-        delay += 0.6 if i == 0 else 0.4
-    o.append(f'<g class="l" style="animation-delay:{delay:.2f}s">'
-             f'<text x="{x0}" y="490" font-family="{MONO}" font-size="{size}" fill="{t["prompt"]}">$</text>'
-             f'<rect class="c" x="{x0 + 26}" y="469" width="13" height="26" fill="{t["ink"]}"/></g>')
-    o.append('<g transform="translate(-196,124) scale(0.65)">')
-    o += dynamite(t, delay)
-    o.append("</g></svg>")
-    return "\n".join(o) + "\n"
+def call_card(p, x, y, w):
+    """A demo booking call: the bot checks before it confirms. Returns the card height."""
+    t = p.t
+    inner = w - 48
+    p.begin(0.3)
+    p.text(x + 24, y + 38, "Booking call", 17, "ink", 700)
+    p.pill(x + w - 24 - 76, y + 18, "demo", "faint", "card", 12)
+    bars = [6, 14, 22, 12, 28, 18, 9, 24, 16, 30, 12, 20, 8, 26, 14, 22, 10, 18, 28, 12, 6, 16, 24, 10]
+    bw = inner / len(bars)
+    for i, h in enumerate(bars):
+        p.rect(x + 24 + i * bw + 2, y + 74 - h / 2, bw - 5, h, "accent", rx=2)
+    p.end()
+    cy = y + 104
+    for who, said in CALL:
+        lines = wrap(said, 15, inner * 0.72 - 32)
+        bw_ = max(width(line, 15) for line in lines) + 32
+        bh = 22 * len(lines) + 22
+        bx = x + 24 if who == "user" else x + w - 24 - bw_
+        p.begin(0.8)
+        fill = "soft" if who == "user" else BUTTON
+        p.add(f'<rect x="{bx:.1f}" y="{cy}" width="{bw_:.1f}" height="{bh}" rx="16" '
+              f'fill="{t.get(fill, fill)}"{" stroke=" + chr(34) + t["line"] + chr(34) if who == "user" else ""}/>')
+        for k, line in enumerate(lines):
+            p.text(bx + 16, cy + 27 + 22 * k, line, 15, "ink" if who == "user" else "on_accent")
+        p.end()
+        cy += bh + 14
+    p.begin(0.8)
+    p.pill(x + 24, cy + 4, "◌ checking seat availability…", "faint", "card", 13)
+    p.end()
+    p.begin(0.6)
+    p.pill(x + 24, cy + 42, "✓ seat verified · booking confirmed", "green", "green_soft", 13)
+    p.end()
+    cy += 90
+    note = "Fail-closed: the bot never confirms what it can't guarantee."
+    lines = wrap(note, 13, inner)
+    for k, line in enumerate(lines):
+        p.text(x + 24, cy + 18 * k, line, 13, "faint", 500)
+    return cy + 18 * len(lines) + 10 - y
 
 
-# ---------------------------------------------------------------------------------------------------------------
-# More commands in the same terminal: make deps (the toolchain) and make contact.
-
-STYLE = ("<style>.l{animation:in .35s ease-out both}"
-         "@keyframes in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}"
-         "@media (prefers-reduced-motion: reduce){.l{animation:none}}</style>")
-
-# (group, tools, what they are for)
-DEPS = [
-    ("languages", ["Python", "TypeScript", "JavaScript", "C++"], "what I write in"),
-    ("backend", ["NestJS", "FastAPI"], "API frameworks"),
-    ("agents & retrieval", ["LangChain", "LlamaIndex"], "agent and RAG frameworks"),
-    ("models", ["OpenAI", "Claude", "Gemini"], "model providers"),
-]
-
-
-def window(t, W, H, title, label):
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-         f'aria-label="{escape(label)}">', STYLE,
-         f'<rect width="{W}" height="{H}" rx="20" fill="{t["bg"]}"/>',
-         f'<rect x="16" y="16" width="{W - 32}" height="{H - 32}" rx="14" fill="{t["win"]}" stroke="{t["frame"]}"/>',
-         f'<path d="M17,58 L17,30 Q17,17 30,17 L{W - 30},17 Q{W - 17},17 {W - 17},30 L{W - 17},58 Z" '
-         f'fill="{t["bar"]}"/>',
-         f'<line x1="16" y1="58" x2="{W - 16}" y2="58" stroke="{t["frame"]}"/>']
-    for i, c in enumerate(t["dots"]):
-        o.append(f'<circle cx="{44 + i * 22}" cy="37" r="7" fill="{c}"/>')
-    o.append(f'<text x="{W / 2:.0f}" y="42" font-family="{MONO}" font-size="14" fill="{t["muted"]}" '
-             f'text-anchor="middle">{escape(title)}</text>')
-    return o
-
-
-def rows(t, lines, x0, y0, lh, size, max_chars):
-    """Lines of (text, colour) pieces, fading in one by one; fully visible where animation does not run."""
-    o = []
-    for i, pieces in enumerate(lines):
-        n = sum(len(s) for s, _ in pieces)
-        assert n <= max_chars, f"line too long ({n} > {max_chars}): {pieces}"
-        if not pieces:
-            continue
-        bold = ' font-weight="700"'
-        spans = "".join(f'<tspan fill="{t[c]}"{bold if c == "accent" else ""}>{escape(s)}</tspan>'
-                        for s, c in pieces)
-        o.append(f'<text class="l" style="animation-delay:{0.2 + i * 0.12:.2f}s" x="{x0}" y="{y0 + i * lh}" '
-                 f'font-family="{MONO}" font-size="{size}" xml:space="preserve">{spans}</text>')
-    return o
-
-
-def deps_lines(comments):
-    out = [[("$ ", "prompt"), ("make deps", "ink")], [("dynamite@product", "accent")]]
-    for g, (group, tools, why) in enumerate(DEPS):
-        last_group = g == len(DEPS) - 1
-        out.append([("└─┬ " if last_group else "├─┬ ", "muted"), (group, "step")])
-        leaves = [" · ".join(tools)] if comments else [" · ".join(tools[i:i + 2]) for i in range(0, len(tools), 2)]
-        for k, leaf in enumerate(leaves):
-            stem = "  " if last_group else "│ "
-            branch = "└── " if k == len(leaves) - 1 else "├── "
-            line = [(stem + branch, "muted"), (leaf, "ink")]
-            if comments and k == len(leaves) - 1:
-                line.append((" " * (40 - len(leaf)) + "# " + why, "muted"))
-            out.append(line)
-    count = sum(len(tools) for _, tools, _ in DEPS)
-    out.append([])
-    out.append([("✓ ", "ok"), (f"{count} dependencies resolved", "ok")])
-    return out
-
-
-def toolchain(theme, mobile=False):
-    t = THEMES[theme]
-    lines = deps_lines(comments=not mobile)
-    label = "make deps: " + "; ".join(f"{g}: {', '.join(tools)}" for g, tools, _ in DEPS) + "."
+def hero(theme, mobile=False):
+    label = (f"{NAME} (Dynamite), Product at BIVA in Hà Nội. {HEADLINE} Voice bots in production, verify-gated "
+             "booking, evals as a product discipline. A demo booking call: the bot checks seat availability "
+             "before it confirms, because it never confirms what it can't guarantee.")
     if mobile:
-        W, size, lh, max_chars = 600, 24, 36, 32
+        W, x, col = 600, 32, 536
     else:
-        W, size, lh, max_chars = 1280, 23, 33, 80
-    H = 92 + len(lines) * lh
-    o = window(t, W, H, "dynamite@biva: ~/product", label)
-    o += rows(t, lines, 44, 100, lh, size, max_chars)
-    o.append("</svg>")
-    return "\n".join(o) + "\n"
+        W, x, col = DESK, 48, 440
+    p = Pic(theme, W, label)
+    p.add(f'<defs><radialGradient id="glow" cx="0.85" cy="0.1" r="0.7"><stop offset="0" '
+          f'stop-color="{p.t["accent"]}" stop-opacity="0.16"/><stop offset="1" stop-color="{p.t["accent"]}" '
+          'stop-opacity="0"/></radialGradient></defs>')
+    p.add(f'<rect x="1" y="1" width="{W - 2}" height="100%" rx="22" fill="url(#glow)"/>')
+    p.begin()
+    p.pill(x, 48 if mobile else 64, "Product @ BIVA · Hà Nội", "ink", "soft", 13, mono=False, dot="green")
+    p.end()
+    y = 140 if mobile else 162
+    p.begin()
+    p.text(x, y, NAME, 44 if mobile else 50, "ink", 800, max_w=col)
+    for k, line in enumerate(wrap(ROLE, 18 if mobile else 20, col)):
+        p.text(x, y + 40 + 26 * k, line, 18 if mobile else 20, "muted", 500)
+    p.end()
+    y += 40 + 26 * len(wrap(ROLE, 18 if mobile else 20, col)) + 40
+    hs = 25 if mobile else 27
+    p.begin()
+    lines = wrap(HEADLINE, hs, col, True)
+    for k, line in enumerate(lines):
+        p.text(x, y + k * (hs + 11), line, hs, "ink", 700)
+    p.end()
+    y += len(lines) * (hs + 11) + 18
+    p.begin()
+    cx = x
+    for label_, fg, bg in CHIPS:
+        w = width(label_, 14) + 28
+        if cx + w > x + col:
+            cx, y = x, y + 38
+        p.pill(cx, y, label_, fg, bg, 14, mono=False)
+        cx += w + 10
+    p.end()
+    y += 28
+    p.begin()
+    foot = wrap("Engineer → product builder · from ACM/ICPC to agents in production", 14, col)
+    for k, line in enumerate(foot):
+        p.text(x, y + 44 + 20 * k, line, 14, "faint", 500)
+    p.end()
+    left_bottom = y + 50 + 20 * len(foot)
+    # the call card: below the text on mobile, to the right on desktop; its background goes under its content
+    cx0, cy, cw = (x, left_bottom + 20, col) if mobile else (W - 48 - 400, 48, 400)
+    start = len(p.out)
+    h = call_card(p, cx0, cy, cw)
+    p.out.insert(start, f'<rect x="{cx0}" y="{cy}" width="{cw}" height="{h}" rx="18" fill="{p.t["soft"]}" '
+                        f'stroke="{p.t["line"]}"/>')
+    H = cy + h + 32 if mobile else max(left_bottom + 40, cy + h + 48)
+    return p.svg(H)
 
 
-def contact(theme, mobile=False):
-    t = THEMES[theme]
-    label = ("make contact: open to AI product roles, voice AI, and turning agent demos into products with real "
-             "users. Reach me on LinkedIn: linkedin.com/in/trieungoctam.")
-    last = ([("  → ", "muted"), ("turning agent demos into", "ink")], [("    ", "muted"), ("products with real users", "ink")]) \
-        if mobile else ([("  → ", "muted"), ("turning agent demos into products with real users", "ink")],)
-    lines = [[("$ ", "prompt"), ("make contact", "ink")], [],
-             [("open to conversations about", "step")],
-             [("  → ", "muted"), ("AI product roles", "ink")],
-             [("  → ", "muted"), ("voice AI", "ink")],
-             *last,
-             *([[("reach", "step")], [("  → ", "muted"), ("linkedin.com/in/trieungoctam", "ink")]] if mobile
-               else [[("reach ", "step"), ("linkedin.com/in/trieungoctam", "ink")]])]
+# ------------------------------------------------------------------------------------------------ shipped
+CASES = [
+    ("VOICE AI", "accent", "Callbots for intercity buses",
+     "Intercity bus operators handle booking, routing and customer service by phone, in Vietnamese.",
+     "Designed and deployed the callbots, owning the loop: conversation design, prompt architecture and evaluation.",
+     "Iterated on real call transcripts."),
+    ("BIVA", "green", "Booking that never over-promises",
+     "A booking bot must never confirm a seat it can't guarantee.",
+     "Verify-gated completion: fail-closed admission control before any confirmation.",
+     "Product thinking applied to AI reliability."),
+    ("EVALS", "warm", "Quality you can measure",
+     "AI product quality judged by vibes.",
+     "Structured audit frameworks: lint → simulate → refine → capture lessons.",
+     "Prompts as product surfaces: versioned, tested, observable."),
+]
+
+
+def case_card(p, x, y, w, case):
+    tag, color, title, problem, built, signal = case
+    inner = w - 48
+    p.pill(x + 24, y + 24, tag, color, color + "_soft", 12)
+    cy = y + 92
+    for k, line in enumerate(wrap(title, 21, inner, True)):
+        p.text(x + 24, cy + 28 * k, line, 21, "ink", 750)
+        last = k
+    cy += 28 * last + 36
+    for head, body, col in (("PROBLEM", problem, "muted"), ("WHAT I BUILT", built, "muted"),
+                            ("SIGNAL", signal, color)):
+        p.text(x + 24, cy, head, 11, "faint", 700, mono=True)
+        lines = wrap(body, 15, inner)
+        for k, line in enumerate(lines):
+            p.text(x + 24, cy + 24 + 22 * k, line, 15, col, 600 if head == "SIGNAL" else 400)
+        cy += 24 + 22 * len(lines) + 20
+    return cy - y + 4
+
+
+def shipped(theme, mobile=False):
+    label = "Shipped: " + " ".join(f"{c[2]}. Problem: {c[3]} Built: {c[4]} Signal: {c[5]}" for c in CASES)
+    W = 600 if mobile else DESK
+    p = Pic(theme, W, label)
     if mobile:
-        W, size, lh, max_chars = 600, 24, 38, 32
+        y, w = 24, W - 48
+        for case in CASES:
+            start = len(p.out)
+            p.begin(0.3)
+            h = case_card(p, 24, y, w, case)
+            p.end()
+            p.out.insert(start, f'<rect x="24" y="{y}" width="{w}" height="{h}" rx="18" fill="{p.t["soft"]}" '
+                                f'stroke="{p.t["line"]}"/>')
+            y += h + 20
+        return p.svg(y + 4)
+    gap, w = 20, (W - 48 - 2 * 20) / 3
+    starts, heights = [], []
+    for i, case in enumerate(CASES):
+        starts.append(len(p.out))
+        p.begin(0.3)
+        heights.append(case_card(p, 24 + i * (w + gap), 24, w, case))
+        p.end()
+    h = max(heights)
+    for i in reversed(range(3)):
+        p.out.insert(starts[i], f'<rect x="{24 + i * (w + gap):.1f}" y="24" width="{w:.1f}" height="{h}" rx="18" '
+                                f'fill="{p.t["soft"]}" stroke="{p.t["line"]}"/>')
+    return p.svg(h + 48)
+
+
+# ------------------------------------------------------------------------------------------------ how I build
+STAGES = [("01", "Problem", "Start from the user problem, not the tech."),
+          ("02", "Ship", "Get it in front of real users."),
+          ("03", "Measure", "Transcript-observable metrics over dashboards nobody reads."),
+          ("04", "Iterate", "Lint → simulate → refine → capture lessons.")]
+QUOTE = "A bot that resolves 80% of calls beats a clever architecture that resolves 60%."
+BRIDGE = [("Stakeholders", "unit economics"), ("Engineers", "token economics")]
+
+
+def stage_card(p, x, y, w, stage, h=None):
+    num, name, body = stage
+    lines = wrap(body, 14, w - 44)
+    hh = h or 96 + 21 * len(lines)
+    p.rect(x, y, w, hh, "soft", rx=16, stroke="line")
+    p.text(x + 22, y + 34, num, 13, "accent", 700, mono=True)
+    p.text(x + 22, y + 64, name, 20, "ink", 750)
+    for k, line in enumerate(lines):
+        p.text(x + 22, y + 92 + 21 * k, line, 14, "muted")
+    return hh
+
+
+def loop(theme, mobile=False):
+    label = ("How I build: " + "; ".join(f"{n}. {b}" for _, n, b in STAGES) + f" Then again. “{QUOTE}” "
+             "Unit economics with stakeholders, token economics with engineers.")
+    W = 600 if mobile else DESK
+    p = Pic(theme, W, label)
+    t = p.t
+    arrow = f'stroke="{t["faint"]}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"'
+    if mobile:
+        y, w = 24, W - 48
+        for i, st in enumerate(STAGES):
+            p.begin(0.3)
+            h = stage_card(p, 24, y, w, st)
+            if i < len(STAGES) - 1:
+                p.add(f'<path d="M{W / 2},{y + h + 4} L{W / 2},{y + h + 22} M{W / 2 - 6},{y + h + 16} '
+                      f'L{W / 2},{y + h + 22} L{W / 2 + 6},{y + h + 16}" {arrow}/>')
+            p.end()
+            y += h + 26
+        p.begin()
+        p.text(24, y + 10, "and again, from what the transcripts say", 14, "accent", 600)
+        p.end()
+        y += 40
+        qlines = wrap(QUOTE, 20, w - 48, True)
     else:
-        W, size, lh, max_chars = 1280, 22, 36, 80
-    H = 92 + len(lines) * lh + (96 if mobile else 20)
-    o = window(t, W, H, "dynamite@biva: ~/product", label)
-    o += rows(t, lines, 44, 100, lh, size, max_chars)
-    # a button-like pill: the whole image links to LinkedIn in the README
-    bw, bh = 260, 50
-    bx = 44 if mobile else W - 44 - bw
-    by = H - 40 - bh if mobile else 100 + (len(lines) - 1) * lh - 34
-    o.append(f'<g class="l" style="animation-delay:{0.2 + len(lines) * 0.12:.2f}s">'
-             f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="{bh / 2:.0f}" fill="#0a66c2"/>'
-             f'<text x="{bx + bw / 2:.0f}" y="{by + 32}" font-family="{MONO}" font-size="19" font-weight="700" '
-             'fill="#ffffff" text-anchor="middle">connect on LinkedIn ↗</text></g>')
-    o.append("</svg>")
-    return "\n".join(o) + "\n"
+        gap, w = 28, (W - 48 - 3 * 28) / 4
+        hs = max(96 + 21 * len(wrap(b, 14, w - 44)) for _, _, b in STAGES)
+        y = 24
+        for i, st in enumerate(STAGES):
+            x = 24 + i * (w + gap)
+            p.begin(0.25)
+            stage_card(p, x, y, w, st, hs)
+            if i < len(STAGES) - 1:
+                ax, bx_ = x + w + 5, x + w + gap - 5
+                p.add(f'<path d="M{ax:.0f},{y + hs / 2:.0f} L{bx_:.0f},{y + hs / 2:.0f} '
+                      f'M{bx_ - 6:.0f},{y + hs / 2 - 5:.0f} L{bx_:.0f},{y + hs / 2:.0f} '
+                      f'L{bx_ - 6:.0f},{y + hs / 2 + 5:.0f}" {arrow}/>')
+            p.end()
+        # the loop back from Iterate to Problem
+        x1, x4 = 24 + w / 2, 24 + 3 * (w + gap) + w / 2
+        yb = y + hs + 8
+        p.begin()
+        p.add(f'<path d="M{x4:.0f},{yb} C{x4:.0f},{yb + 30} {x4 - 40:.0f},{yb + 30} {x4 - 80:.0f},{yb + 30} '
+              f'L{x1 + 80:.0f},{yb + 30} C{x1 + 40:.0f},{yb + 30} {x1:.0f},{yb + 30} {x1:.0f},{yb + 6} '
+              f'M{x1 - 6:.0f},{yb + 13} L{x1:.0f},{yb + 6} L{x1 + 6:.0f},{yb + 13}" {arrow} stroke-dasharray="5 6"/>')
+        p.rect(W / 2 - 170, yb + 17, 340, 28, "card", rx=14)
+        p.text(W / 2, yb + 36, "and again, from what the transcripts say", 14, "accent", 600, "middle")
+        p.end()
+        y = yb + 70
+        qlines = wrap(QUOTE, 24, W - 48 - 96, True)
+    # quote and the bridge
+    qh = 40 + 34 * len(qlines) + 64 + (38 if mobile else 0)
+    p.begin()
+    p.rect(24, y, W - 48, qh, "accent_soft", rx=18)
+    p.add(f'<rect x="24" y="{y}" width="6" height="{qh}" rx="3" fill="{t["accent"]}"/>')
+    size = 20 if mobile else 24
+    for k, line in enumerate(qlines):
+        p.text(56, y + 46 + 34 * k, line, size, "ink", 700)
+    by = y + 46 + 34 * len(qlines) + 14
+    bx = 56
+    for who, what in BRIDGE:
+        s = f"{what} with {who.lower()}"
+        if bx + width(s, 13) * 1.12 + 28 > W - 40:
+            bx, by = 56, by + 38
+        w_ = p.pill(bx, by - 6, s, "accent", "card", 13)
+        bx += w_ + 10
+    p.end()
+    return p.svg(y + qh + 24)
 
 
-# ---------------------------------------------------------------------------------------------------------------
-# make history: the GitHub contribution calendar in the same terminal and palette.
-# Data: assets/contributions.json, refreshed by `python3 assets/make.py --fetch` (GitHub GraphQL; the token
-# comes from GITHUB_TOKEN, or from `gh auth token` on a laptop). A daily workflow runs it.
+# ------------------------------------------------------------------------------------------------ built with
+STACK = [("Languages", ["Python", "TypeScript", "JavaScript", "C++"]),
+         ("Backend", ["NestJS", "FastAPI"]),
+         ("Agents & retrieval", ["LangChain", "LlamaIndex"]),
+         ("Models", ["OpenAI", "Claude", "Gemini"])]
 
+
+def stack(theme, mobile=False):
+    label = "Built with: " + "; ".join(f"{g}: {', '.join(n)}" for g, n in STACK) + "."
+    W = 600 if mobile else DESK
+    p = Pic(theme, W, label)
+    cols = 2 if mobile else 4
+    w = (W - 48 - (cols - 1) * 16) / cols
+    rows_h = []
+    for i, (group, names) in enumerate(STACK):
+        x, y = 24 + (i % cols) * (w + 16), 24 + (i // cols) * 170
+        p.begin(0.15)
+        p.text(x + 4, y + 18, group.upper(), 11, "faint", 700, mono=True)
+        cx, cy = x, y + 34
+        for n in names:
+            bw = width(n, 15, True) + 30
+            if cx + bw > x + w:
+                cx, cy = x, cy + 44
+            p.rect(cx, cy, bw, 36, "soft", rx=10, stroke="line")
+            p.text(cx + 15, cy + 24, n, 15, "ink", 600)
+            cx += bw + 8
+        p.end()
+        rows_h.append(cy + 36 - (24 + (i // cols) * 170))
+    rows = (len(STACK) + cols - 1) // cols
+    last_row = max(rows_h[(rows - 1) * cols:])
+    return p.svg(24 + (rows - 1) * 170 + last_row + 24)
+
+
+# ------------------------------------------------------------------------------------------------ shipping cadence
 USER = "trieungoctam"
-LEVELS = {"light": ["#ebeef1", "#aceebb", "#4ac26b", "#2da44e", "#116329"],
-          "dark": ["#1c222b", "#033a16", "#196c2e", "#2ea043", "#56d364"]}
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
 def fetch_contributions(path):
-    import json
-    import os
-    import subprocess
-    import urllib.request
     token = os.environ.get("GITHUB_TOKEN") or subprocess.run(
         ["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
     query = ('query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{'
@@ -338,12 +414,11 @@ def fetch_contributions(path):
 
 
 def load_weeks(path):
-    import json
     return json.loads(path.read_text(encoding="utf-8"))["weeks"]
 
 
 def stats(weeks):
-    """Total, active days, and the busiest calendar month as 'May 2026'."""
+    """Total, active days, and the busiest calendar month as 'May 2026' (None in an empty year)."""
     days = [(d, c) for w in weeks for d, c in w]
     total, active = sum(c for _, c in days), sum(1 for _, c in days if c)
     months = {}
@@ -355,96 +430,118 @@ def stats(weeks):
     return total, active, f"{MONTHS[int(top[5:7]) - 1]} {top[:4]}"
 
 
-def level(count, cuts):
-    return 0 if count == 0 else 1 + sum(count > c for c in cuts)
-
-
 def history(theme, weeks, mobile=False):
-    t, colors = THEMES[theme], LEVELS[theme]
     total, active, busiest = stats(weeks)
+    label = (f"Shipping cadence: {total} GitHub contributions in the last year, {active} active days"
+             + (f", busiest month {busiest}" if busiest else "") + ". Contribution calendar, redrawn daily.")
+    W = 600 if mobile else DESK
+    p = Pic(theme, W, label)
+    t, colors = p.t, p.t["levels"]
+    # KPIs
+    kpis = [(f"{total}", "contributions, last 12 months"), (f"{active}", "active days")]
+    if busiest:
+        kpis.append((busiest, "busiest month"))
+    kw = (W - 48 - (len(kpis) - 1) * 16) / len(kpis)
+    p.begin(0.2)
+    for i, (big, small) in enumerate(kpis):
+        x = 24 + i * (kw + 16)
+        p.rect(x, 24, kw, 96 if not mobile else 104, "soft", rx=16, stroke="line")
+        size = 34 if not mobile else (26 if len(big) > 5 else 30)
+        p.text(x + 20, 72 if not mobile else 70, big, size, "ink", 800, max_w=kw - 30)
+        for k, line in enumerate(wrap(small, 13, kw - 36)):
+            p.text(x + 20, (100 if not mobile else 94) + 17 * k, line, 13, "faint", 500)
+    p.end()
+    # calendar
     nonzero = sorted(c for w in weeks for _, c in w if c)
     cuts = [nonzero[len(nonzero) * k // 4] for k in (1, 2, 3)] if nonzero else [1, 2, 3]
     shown = weeks[-24:] if mobile else weeks
-    if mobile:
-        W, cell, gap, size = 600, 16, 4, 22
-        summary = [[("✓ ", "ok"), (f"{total} contributions", "ok")],
-                   [("  ", "muted"), (f"{active} active days", "ink")],
-                   *([[("  ", "muted"), (f"busiest: {busiest}", "ink")]] if busiest else [])]
-        note = "last 24 weeks shown · totals for the year"
-    else:
-        W, cell, gap, size = 1280, 17, 4, 21
-        summary = [[("✓ ", "ok"), (f"{total} contributions in the last year", "ok"),
-                    (f" · {active} active days" + (f" · busiest {busiest}" if busiest else ""), "muted")]]
-        note = ""
-    step_ = cell + gap
-    gx, gy = (44 + 44, 150)
-    grid_h = 7 * step_
-    H = gy + grid_h + 40 + len(summary) * 34 + (40 if note else 10) + 30
-    label = (f"make history: {total} contributions in the last year, {active} active days"
-             + (f", busiest month {busiest}" if busiest else "") + ", drawn as a contribution calendar.")
-    o = window(t, W, H, "dynamite@biva: ~/product", label)
-    o += rows(t, [[("$ ", "prompt"), ("make history", "ink")]], 44, 100, 34, size, 40)
-    # month labels where a month starts
+    cell, gap = (17, 4) if mobile else (13, 3)
+    step = cell + gap
+    gx, gy = 24 + 40, (176 if mobile else 168)
     last_month = None
     for i, week in enumerate(shown):
         month = int(week[0][0][5:7])
-        if month != last_month and gx + i * step_ + 26 <= W - 18:  # label whenever it fits in the frame
+        if month != last_month and gx + i * step + 26 <= W - 16:
             if last_month is not None or week[0][0][8:10] <= "07":
-                o.append(f'<text x="{gx + i * step_}" y="{gy - 10}" font-family="{MONO}" font-size="13" '
-                         f'fill="{t["muted"]}">{MONTHS[month - 1]}</text>')
+                p.text(gx + i * step, gy - 12, MONTHS[month - 1], 12, "faint", 500)
         last_month = month
     for r, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        o.append(f'<text x="44" y="{gy + r * step_ + cell - 3}" font-family="{MONO}" font-size="13" '
-                 f'fill="{t["muted"]}">{name}</text>')
-    # one column per week; columns light up left to right like a build sweeping through the year
-    from datetime import date as Date
+        p.text(24, gy + r * step + cell - 4, name, 12, "faint", 500)
     for i, week in enumerate(shown):
         cells = []
-        for date, count in week:
-            dow = (Date.fromisoformat(date).weekday() + 1) % 7  # rows start on Sunday, like GitHub
-            cells.append(f'<rect x="{gx + i * step_}" y="{gy + dow * step_}" width="{cell}" height="{cell}" '
-                         f'rx="3" fill="{colors[level(count, cuts)]}"><title>{date}: {count}</title></rect>')
-        o.append(f'<g class="l" style="animation-delay:{0.3 + i * (0.6 if mobile else 0.3) / 10:.2f}s">'
-                 + "".join(cells) + "</g>")
-    # legend
-    lx = gx + len(shown) * step_ - 5 * step_ - (60 if not mobile else 50)
-    ly = gy + grid_h + 20
-    o.append(f'<text x="{lx - 44}" y="{ly + 13}" font-family="{MONO}" font-size="13" fill="{t["muted"]}">less</text>')
+        for day, count in week:
+            lvl = 0 if count == 0 else 1 + sum(count > c for c in cuts)
+            row = (Date.fromisoformat(day).weekday() + 1) % 7
+            cells.append(f'<rect x="{gx + i * step}" y="{gy + row * step}" width="{cell}" height="{cell}" rx="4" '
+                         f'fill="{colors[lvl]}"><title>{day}: {count}</title></rect>')
+        p.add(f'<g class="f" style="animation-delay:{0.4 + i * 0.02:.2f}s">' + "".join(cells) + "</g>")
+    ly = gy + 7 * step + 18
+    lx = W - 24 - 40 - 5 * step  # "more" ends 24 px inside the frame
+    p.text(lx - 10, ly + cell - 3, "less", 12, "faint", 500, "end")
     for k, c in enumerate(colors):
-        o.append(f'<rect x="{lx + k * step_}" y="{ly}" width="{cell}" height="{cell}" rx="3" fill="{c}"/>')
-    o.append(f'<text x="{lx + 5 * step_ + 6}" y="{ly + 13}" font-family="{MONO}" font-size="13" '
-             f'fill="{t["muted"]}">more</text>')
-    sy = ly + 60
-    o += rows(t, summary, 44, sy, 34, size, 90 if not mobile else 32)
-    if note:
-        o.append(f'<text x="44" y="{sy + len(summary) * 34 + 4}" font-family="{MONO}" font-size="14" '
-                 f'fill="{t["muted"]}">{note}</text>')
-    o.append("</svg>")
-    return "\n".join(o) + "\n"
+        p.add(f'<rect x="{lx + k * step}" y="{ly}" width="{cell}" height="{cell}" rx="4" fill="{c}"/>')
+    p.text(W - 24, ly + cell - 3, "more", 12, "faint", 500, "end")
+    note = "last 24 weeks · totals for 12 months" if mobile else "GitHub contributions · redrawn daily"
+    p.text(24, ly + 13, note, 12, "faint", 500)
+    if mobile:
+        assert gx + len(shown) * step <= W - 16
+    return p.svg(ly + cell + 28)
 
 
+# ------------------------------------------------------------------------------------------------ let's talk
+TALK_TITLE = "Have an agent demo that needs real users?"
+TALK_BODY = ("I'm open to conversations about AI product roles, voice AI, and turning agent demos into products "
+             "with real users.")
+
+
+def contact(theme, mobile=False):
+    label = f"{TALK_TITLE} {TALK_BODY} Connect on LinkedIn: linkedin.com/in/trieungoctam."
+    W = 600 if mobile else DESK
+    p = Pic(theme, W, label)
+    p.add(f'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" '
+          f'stop-color="{p.t["accent"]}" stop-opacity="0.14"/><stop offset="1" stop-color="{p.t["accent"]}" '
+          'stop-opacity="0"/></linearGradient></defs>')
+    col = W - 96 if mobile else 560
+    ts = 26 if mobile else 32
+    tl = wrap(TALK_TITLE, ts, col, True)
+    bl = wrap(TALK_BODY, 17, col)
+    body_h = 48 + len(tl) * (ts + 10) + 14 + len(bl) * 26
+    H = body_h + (150 if mobile else 64)
+    p.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="22" fill="url(#g)"/>')
+    p.begin()
+    y = 48 + ts
+    for k, line in enumerate(tl):
+        p.text(48, y + k * (ts + 10), line, ts, "ink", 800)
+    y += len(tl) * (ts + 10) + 6
+    for k, line in enumerate(bl):
+        p.text(48, y + k * 26, line, 17, "muted")
+    p.end()
+    bw, bh = 250, 52
+    bx, by = (48, H - 48 - bh) if mobile else (W - 48 - bw, H / 2 - bh / 2)
+    p.begin()
+    p.add(f'<rect x="{bx}" y="{by:.0f}" width="{bw}" height="{bh}" rx="{bh / 2:.0f}" fill="{BUTTON}"/>')
+    p.text(bx + bw / 2, by + 33, "Connect on LinkedIn →", 17, "on_accent", 700, "middle")
+    p.end()
+    return p.svg(H)
+
+
+# ------------------------------------------------------------------------------------------------ main
 def main():
-    import sys
     here = Path(__file__).resolve().parent
     data = here / "contributions.json"
     if "--fetch" in sys.argv:
         fetch_contributions(data)
         print("fetched assets/contributions.json")
     weeks = load_weeks(data)
-    for theme in THEMES:
-        for name, svg in {f"history-{theme}.svg": history(theme, weeks),
-                          f"history-mobile-{theme}.svg": history(theme, weeks, True)}.items():
-            (here / name).write_text(svg, encoding="utf-8")
-            print(f"wrote assets/{name}")
-    if "--history-only" in sys.argv:
-        return
-    for theme in THEMES:
-        files = {f"banner-{theme}.svg": banner(theme), f"banner-mobile-{theme}.svg": banner_mobile(theme),
-                 f"toolchain-{theme}.svg": toolchain(theme), f"toolchain-mobile-{theme}.svg": toolchain(theme, True),
-                 f"contact-{theme}.svg": contact(theme), f"contact-mobile-{theme}.svg": contact(theme, True)}
-        for name, svg in files.items():
-            (here / name).write_text(svg, encoding="utf-8")
-            print(f"wrote assets/{name}")
+    makers = {"history": lambda th, m: history(th, weeks, m)}
+    if "--history-only" not in sys.argv:
+        makers = {"hero": hero, "shipped": shipped, "loop": loop, "stack": stack, **makers, "contact": contact}
+    for name, make in makers.items():
+        for theme in THEMES:
+            for mobile in (False, True):
+                fn = f"{name}-{'mobile-' if mobile else ''}{theme}.svg"
+                (here / fn).write_text(make(theme, mobile), encoding="utf-8")
+                print(f"wrote assets/{fn}")
 
 
 if __name__ == "__main__":
