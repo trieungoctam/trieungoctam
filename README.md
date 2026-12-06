@@ -75,9 +75,12 @@ bridge:   ## business ⇄ engineering
 ## 📈 Build history
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/trieungoctam/trieungoctam/output/snake.svg" alt="My GitHub contribution graph, eaten square by square by a snake" width="100%" />
-  <br>
-  <sub>one square per day of contributions · the snake eats them all</sub>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/history-mobile-dark.svg">
+    <source media="(max-width: 600px)" srcset="assets/history-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/history-dark.svg">
+    <img alt="make history: my GitHub contribution calendar for the last year, with total contributions, active days and the busiest month. Redrawn daily." src="assets/history-light.svg" width="100%">
+  </picture>
 </p>
 
 ## 💬 Let's talk
