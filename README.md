@@ -85,4 +85,8 @@ bridge:   ## business ⇄ engineering
 
 Open to conversations about **AI product roles**, **voice AI**, and **turning agent demos into products with real users**. 🚀
 
+<p>
+  <a href="https://www.linkedin.com/in/trieungoctam/"><img alt="LinkedIn: trieungoctam" src="https://img.shields.io/badge/LinkedIn-trieungoctam-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"></a>
+</p>
+
 <p align="center"><sub><code>$ make dynamite</code> · always shipping</sub></p>
