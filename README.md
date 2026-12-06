@@ -63,32 +63,34 @@ bridge:   ## business ⇄ engineering
 
 ## 🔧 Toolchain
 
-<p>
-  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-323330?style=for-the-badge&logo=javascript&logoColor=F7DF1E">
-  <img alt="NestJS" src="https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-00796B?style=for-the-badge&logo=fastapi&logoColor=white">
-  <img alt="LangChain" src="https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white">
-  <img alt="LlamaIndex" src="https://img.shields.io/badge/LlamaIndex-000000?style=for-the-badge">
-  <img alt="OpenAI" src="https://img.shields.io/badge/OpenAI-412991?style=for-the-badge">
-  <img alt="Claude" src="https://img.shields.io/badge/Claude-A44A2B?style=for-the-badge&logo=anthropic&logoColor=white">
-  <img alt="Gemini" src="https://img.shields.io/badge/Gemini-6B4FA0?style=for-the-badge&logo=googlegemini&logoColor=white">
-  <img alt="C++" src="https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white">
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/toolchain-mobile-dark.svg">
+    <source media="(max-width: 600px)" srcset="assets/toolchain-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/toolchain-dark.svg">
+    <img alt="make deps: languages Python, TypeScript, JavaScript, C++; backend NestJS, FastAPI; agents and retrieval LangChain, LlamaIndex; models OpenAI, Claude, Gemini." src="assets/toolchain-light.svg" width="100%">
+  </picture>
 </p>
 
 ## 📈 Build history
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/trieungoctam/trieungoctam/output/snake.svg" alt="Contribution graph eaten by a snake" width="100%" />
+  <img src="https://raw.githubusercontent.com/trieungoctam/trieungoctam/output/snake.svg" alt="My GitHub contribution graph, eaten square by square by a snake" width="100%" />
+  <br>
+  <sub>one square per day of contributions · the snake eats them all</sub>
 </p>
 
 ## 💬 Let's talk
 
-Open to conversations about **AI product roles**, **voice AI**, and **turning agent demos into products with real users**. 🚀
-
-<p>
-  <a href="https://www.linkedin.com/in/trieungoctam/"><img alt="LinkedIn: trieungoctam" src="https://img.shields.io/badge/LinkedIn-trieungoctam-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"></a>
+<p align="center">
+  <a href="https://www.linkedin.com/in/trieungoctam/">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/contact-mobile-dark.svg">
+    <source media="(max-width: 600px)" srcset="assets/contact-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/contact-dark.svg">
+    <img alt="make contact: open to conversations about AI product roles, voice AI, and turning agent demos into products with real users. Connect on LinkedIn: linkedin.com/in/trieungoctam." src="assets/contact-light.svg" width="100%">
+  </picture>
+  </a>
 </p>
 
 <p align="center"><sub><code>$ make dynamite</code> · always shipping</sub></p>
