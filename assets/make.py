@@ -308,8 +308,136 @@ def contact(theme, mobile=False):
     return "\n".join(o) + "\n"
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# make history: the GitHub contribution calendar in the same terminal and palette.
+# Data: assets/contributions.json, refreshed by `python3 assets/make.py --fetch` (GitHub GraphQL; the token
+# comes from GITHUB_TOKEN, or from `gh auth token` on a laptop). A daily workflow runs it.
+
+USER = "trieungoctam"
+LEVELS = {"light": ["#ebeef1", "#aceebb", "#4ac26b", "#2da44e", "#116329"],
+          "dark": ["#1c222b", "#033a16", "#196c2e", "#2ea043", "#56d364"]}
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def fetch_contributions(path):
+    import json
+    import os
+    import subprocess
+    import urllib.request
+    token = os.environ.get("GITHUB_TOKEN") or subprocess.run(
+        ["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
+    query = ('query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{'
+             'totalContributions weeks{contributionDays{date contributionCount}}}}}}')
+    req = urllib.request.Request("https://api.github.com/graphql",
+                                 data=json.dumps({"query": query, "variables": {"u": USER}}).encode(),
+                                 headers={"Authorization": f"bearer {token}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        cal = json.load(r)["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+    weeks = [[(d["date"], d["contributionCount"]) for d in w["contributionDays"]] for w in cal["weeks"]]
+    path.write_text(json.dumps({"weeks": weeks}, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def load_weeks(path):
+    import json
+    return json.loads(path.read_text(encoding="utf-8"))["weeks"]
+
+
+def stats(weeks):
+    """Total, active days, and the busiest calendar month as 'May 2026'."""
+    days = [(d, c) for w in weeks for d, c in w]
+    total, active = sum(c for _, c in days), sum(1 for _, c in days if c)
+    months = {}
+    for d, c in days:
+        months[d[:7]] = months.get(d[:7], 0) + c
+    if not total:
+        return total, active, None
+    top = max(months, key=months.get)
+    return total, active, f"{MONTHS[int(top[5:7]) - 1]} {top[:4]}"
+
+
+def level(count, cuts):
+    return 0 if count == 0 else 1 + sum(count > c for c in cuts)
+
+
+def history(theme, weeks, mobile=False):
+    t, colors = THEMES[theme], LEVELS[theme]
+    total, active, busiest = stats(weeks)
+    nonzero = sorted(c for w in weeks for _, c in w if c)
+    cuts = [nonzero[len(nonzero) * k // 4] for k in (1, 2, 3)] if nonzero else [1, 2, 3]
+    shown = weeks[-24:] if mobile else weeks
+    if mobile:
+        W, cell, gap, size = 600, 16, 4, 22
+        summary = [[("✓ ", "ok"), (f"{total} contributions", "ok")],
+                   [("  ", "muted"), (f"{active} active days", "ink")],
+                   *([[("  ", "muted"), (f"busiest: {busiest}", "ink")]] if busiest else [])]
+        note = "last 24 weeks shown · totals for the year"
+    else:
+        W, cell, gap, size = 1280, 17, 4, 21
+        summary = [[("✓ ", "ok"), (f"{total} contributions in the last year", "ok"),
+                    (f" · {active} active days" + (f" · busiest {busiest}" if busiest else ""), "muted")]]
+        note = ""
+    step_ = cell + gap
+    gx, gy = (44 + 44, 150)
+    grid_h = 7 * step_
+    H = gy + grid_h + 40 + len(summary) * 34 + (40 if note else 10) + 30
+    label = (f"make history: {total} contributions in the last year, {active} active days"
+             + (f", busiest month {busiest}" if busiest else "") + ", drawn as a contribution calendar.")
+    o = window(t, W, H, "dynamite@biva: ~/product", label)
+    o += rows(t, [[("$ ", "prompt"), ("make history", "ink")]], 44, 100, 34, size, 40)
+    # month labels where a month starts
+    last_month = None
+    for i, week in enumerate(shown):
+        month = int(week[0][0][5:7])
+        if month != last_month and gx + i * step_ + 26 <= W - 18:  # label whenever it fits in the frame
+            if last_month is not None or week[0][0][8:10] <= "07":
+                o.append(f'<text x="{gx + i * step_}" y="{gy - 10}" font-family="{MONO}" font-size="13" '
+                         f'fill="{t["muted"]}">{MONTHS[month - 1]}</text>')
+        last_month = month
+    for r, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
+        o.append(f'<text x="44" y="{gy + r * step_ + cell - 3}" font-family="{MONO}" font-size="13" '
+                 f'fill="{t["muted"]}">{name}</text>')
+    # one column per week; columns light up left to right like a build sweeping through the year
+    from datetime import date as Date
+    for i, week in enumerate(shown):
+        cells = []
+        for date, count in week:
+            dow = (Date.fromisoformat(date).weekday() + 1) % 7  # rows start on Sunday, like GitHub
+            cells.append(f'<rect x="{gx + i * step_}" y="{gy + dow * step_}" width="{cell}" height="{cell}" '
+                         f'rx="3" fill="{colors[level(count, cuts)]}"><title>{date}: {count}</title></rect>')
+        o.append(f'<g class="l" style="animation-delay:{0.3 + i * (0.6 if mobile else 0.3) / 10:.2f}s">'
+                 + "".join(cells) + "</g>")
+    # legend
+    lx = gx + len(shown) * step_ - 5 * step_ - (60 if not mobile else 50)
+    ly = gy + grid_h + 20
+    o.append(f'<text x="{lx - 44}" y="{ly + 13}" font-family="{MONO}" font-size="13" fill="{t["muted"]}">less</text>')
+    for k, c in enumerate(colors):
+        o.append(f'<rect x="{lx + k * step_}" y="{ly}" width="{cell}" height="{cell}" rx="3" fill="{c}"/>')
+    o.append(f'<text x="{lx + 5 * step_ + 6}" y="{ly + 13}" font-family="{MONO}" font-size="13" '
+             f'fill="{t["muted"]}">more</text>')
+    sy = ly + 60
+    o += rows(t, summary, 44, sy, 34, size, 90 if not mobile else 32)
+    if note:
+        o.append(f'<text x="44" y="{sy + len(summary) * 34 + 4}" font-family="{MONO}" font-size="14" '
+                 f'fill="{t["muted"]}">{note}</text>')
+    o.append("</svg>")
+    return "\n".join(o) + "\n"
+
+
 def main():
+    import sys
     here = Path(__file__).resolve().parent
+    data = here / "contributions.json"
+    if "--fetch" in sys.argv:
+        fetch_contributions(data)
+        print("fetched assets/contributions.json")
+    weeks = load_weeks(data)
+    for theme in THEMES:
+        for name, svg in {f"history-{theme}.svg": history(theme, weeks),
+                          f"history-mobile-{theme}.svg": history(theme, weeks, True)}.items():
+            (here / name).write_text(svg, encoding="utf-8")
+            print(f"wrote assets/{name}")
+    if "--history-only" in sys.argv:
+        return
     for theme in THEMES:
         files = {f"banner-{theme}.svg": banner(theme), f"banner-mobile-{theme}.svg": banner_mobile(theme),
                  f"toolchain-{theme}.svg": toolchain(theme), f"toolchain-mobile-{theme}.svg": toolchain(theme, True),
