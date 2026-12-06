@@ -195,12 +195,128 @@ def banner_mobile(theme):
     return "\n".join(o) + "\n"
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# More commands in the same terminal: make deps (the toolchain) and make contact.
+
+STYLE = ("<style>.l{animation:in .35s ease-out both}"
+         "@keyframes in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}"
+         "@media (prefers-reduced-motion: reduce){.l{animation:none}}</style>")
+
+# (group, tools, what they are for)
+DEPS = [
+    ("languages", ["Python", "TypeScript", "JavaScript", "C++"], "what I write in"),
+    ("backend", ["NestJS", "FastAPI"], "API frameworks"),
+    ("agents & retrieval", ["LangChain", "LlamaIndex"], "agent and RAG frameworks"),
+    ("models", ["OpenAI", "Claude", "Gemini"], "model providers"),
+]
+
+
+def window(t, W, H, title, label):
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+         f'aria-label="{escape(label)}">', STYLE,
+         f'<rect width="{W}" height="{H}" rx="20" fill="{t["bg"]}"/>',
+         f'<rect x="16" y="16" width="{W - 32}" height="{H - 32}" rx="14" fill="{t["win"]}" stroke="{t["frame"]}"/>',
+         f'<path d="M17,58 L17,30 Q17,17 30,17 L{W - 30},17 Q{W - 17},17 {W - 17},30 L{W - 17},58 Z" '
+         f'fill="{t["bar"]}"/>',
+         f'<line x1="16" y1="58" x2="{W - 16}" y2="58" stroke="{t["frame"]}"/>']
+    for i, c in enumerate(t["dots"]):
+        o.append(f'<circle cx="{44 + i * 22}" cy="37" r="7" fill="{c}"/>')
+    o.append(f'<text x="{W / 2:.0f}" y="42" font-family="{MONO}" font-size="14" fill="{t["muted"]}" '
+             f'text-anchor="middle">{escape(title)}</text>')
+    return o
+
+
+def rows(t, lines, x0, y0, lh, size, max_chars):
+    """Lines of (text, colour) pieces, fading in one by one; fully visible where animation does not run."""
+    o = []
+    for i, pieces in enumerate(lines):
+        n = sum(len(s) for s, _ in pieces)
+        assert n <= max_chars, f"line too long ({n} > {max_chars}): {pieces}"
+        if not pieces:
+            continue
+        bold = ' font-weight="700"'
+        spans = "".join(f'<tspan fill="{t[c]}"{bold if c == "accent" else ""}>{escape(s)}</tspan>'
+                        for s, c in pieces)
+        o.append(f'<text class="l" style="animation-delay:{0.2 + i * 0.12:.2f}s" x="{x0}" y="{y0 + i * lh}" '
+                 f'font-family="{MONO}" font-size="{size}" xml:space="preserve">{spans}</text>')
+    return o
+
+
+def deps_lines(comments):
+    out = [[("$ ", "prompt"), ("make deps", "ink")], [("dynamite@product", "accent")]]
+    for g, (group, tools, why) in enumerate(DEPS):
+        last_group = g == len(DEPS) - 1
+        out.append([("└─┬ " if last_group else "├─┬ ", "muted"), (group, "step")])
+        leaves = [" · ".join(tools)] if comments else [" · ".join(tools[i:i + 2]) for i in range(0, len(tools), 2)]
+        for k, leaf in enumerate(leaves):
+            stem = "  " if last_group else "│ "
+            branch = "└── " if k == len(leaves) - 1 else "├── "
+            line = [(stem + branch, "muted"), (leaf, "ink")]
+            if comments and k == len(leaves) - 1:
+                line.append((" " * (40 - len(leaf)) + "# " + why, "muted"))
+            out.append(line)
+    count = sum(len(tools) for _, tools, _ in DEPS)
+    out.append([])
+    out.append([("✓ ", "ok"), (f"{count} dependencies resolved", "ok")])
+    return out
+
+
+def toolchain(theme, mobile=False):
+    t = THEMES[theme]
+    lines = deps_lines(comments=not mobile)
+    label = "make deps: " + "; ".join(f"{g}: {', '.join(tools)}" for g, tools, _ in DEPS) + "."
+    if mobile:
+        W, size, lh, max_chars = 600, 24, 36, 32
+    else:
+        W, size, lh, max_chars = 1280, 23, 33, 80
+    H = 92 + len(lines) * lh
+    o = window(t, W, H, "dynamite@biva: ~/product", label)
+    o += rows(t, lines, 44, 100, lh, size, max_chars)
+    o.append("</svg>")
+    return "\n".join(o) + "\n"
+
+
+def contact(theme, mobile=False):
+    t = THEMES[theme]
+    label = ("make contact: open to AI product roles, voice AI, and turning agent demos into products with real "
+             "users. Reach me on LinkedIn: linkedin.com/in/trieungoctam.")
+    last = ([("  → ", "muted"), ("turning agent demos into", "ink")], [("    ", "muted"), ("products with real users", "ink")]) \
+        if mobile else ([("  → ", "muted"), ("turning agent demos into products with real users", "ink")],)
+    lines = [[("$ ", "prompt"), ("make contact", "ink")], [],
+             [("open to conversations about", "step")],
+             [("  → ", "muted"), ("AI product roles", "ink")],
+             [("  → ", "muted"), ("voice AI", "ink")],
+             *last,
+             *([[("reach", "step")], [("  → ", "muted"), ("linkedin.com/in/trieungoctam", "ink")]] if mobile
+               else [[("reach ", "step"), ("linkedin.com/in/trieungoctam", "ink")]])]
+    if mobile:
+        W, size, lh, max_chars = 600, 24, 38, 32
+    else:
+        W, size, lh, max_chars = 1280, 22, 36, 80
+    H = 92 + len(lines) * lh + (96 if mobile else 20)
+    o = window(t, W, H, "dynamite@biva: ~/product", label)
+    o += rows(t, lines, 44, 100, lh, size, max_chars)
+    # a button-like pill: the whole image links to LinkedIn in the README
+    bw, bh = 260, 50
+    bx = 44 if mobile else W - 44 - bw
+    by = H - 40 - bh if mobile else 100 + (len(lines) - 1) * lh - 34
+    o.append(f'<g class="l" style="animation-delay:{0.2 + len(lines) * 0.12:.2f}s">'
+             f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="{bh / 2:.0f}" fill="#0a66c2"/>'
+             f'<text x="{bx + bw / 2:.0f}" y="{by + 32}" font-family="{MONO}" font-size="19" font-weight="700" '
+             'fill="#ffffff" text-anchor="middle">connect on LinkedIn ↗</text></g>')
+    o.append("</svg>")
+    return "\n".join(o) + "\n"
+
+
 def main():
     here = Path(__file__).resolve().parent
     for theme in THEMES:
-        (here / f"banner-{theme}.svg").write_text(banner(theme), encoding="utf-8")
-        (here / f"banner-mobile-{theme}.svg").write_text(banner_mobile(theme), encoding="utf-8")
-        print(f"wrote assets/banner-{theme}.svg and assets/banner-mobile-{theme}.svg")
+        files = {f"banner-{theme}.svg": banner(theme), f"banner-mobile-{theme}.svg": banner_mobile(theme),
+                 f"toolchain-{theme}.svg": toolchain(theme), f"toolchain-mobile-{theme}.svg": toolchain(theme, True),
+                 f"contact-{theme}.svg": contact(theme), f"contact-mobile-{theme}.svg": contact(theme, True)}
+        for name, svg in files.items():
+            (here / name).write_text(svg, encoding="utf-8")
+            print(f"wrote assets/{name}")
 
 
 if __name__ == "__main__":
