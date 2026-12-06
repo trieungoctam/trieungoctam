@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="932" viewBox="0 0 600 932" role="img" aria-label="Triệu Ngọc Tâm (Dynamite), Product at BIVA in Hà Nội. I build AI products that ship, and work for the person on the other end. Voice bots in production, verify-gated booking, evals as a product discipline. A demo booking call: the bot checks seat availability before it confirms, because it never confirms what it can't guarantee."><style>.f{animation:f .5s ease-out both}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){.f{animation:none}}</style><rect x="0.5" y="0.5" width="599" height="931" rx="22" fill="#0d1117" stroke="#30363d"/>
+<defs><radialGradient id="glow" cx="0.85" cy="0.1" r="0.7"><stop offset="0" stop-color="#a5b4fc" stop-opacity="0.16"/><stop offset="1" stop-color="#a5b4fc" stop-opacity="0"/></radialGradient></defs>
+<rect x="1" y="1" width="598" height="100%" rx="22" fill="url(#glow)"/>
+<g class="f" style="animation-delay:0.15s">
+<rect x="32.0" y="48.0" width="200.5" height="28.0" rx="14" fill="#161b22"/>
+<circle cx="48" cy="62" r="4" fill="#4ade80"/>
+<text x="58" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="start">Product @ BIVA · Hà Nội</text>
+</g>
+<g class="f" style="animation-delay:0.50s">
+<text x="32" y="140" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#e6edf3" text-anchor="start">Triệu Ngọc Tâm</text>
+<text x="32" y="180" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#b1bac4" text-anchor="start">Dynamite · product builder for voice AI &amp; agentic</text>
+<text x="32" y="206" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#b1bac4" text-anchor="start">systems</text>
+</g>
+<g class="f" style="animation-delay:0.85s">
+<text x="32" y="272" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#e6edf3" text-anchor="start">I build AI products that ship, and</text>
+<text x="32" y="308" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#e6edf3" text-anchor="start">work for the person on the other end.</text>
+</g>
+<g class="f" style="animation-delay:1.20s">
+<rect x="32.0" y="362.0" width="206.1" height="28.0" rx="14" fill="#1e1b4b"/>
+<text x="46" y="381" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#a5b4fc" text-anchor="start">Voice bots in production</text>
+<rect x="248.1" y="362.0" width="176.4" height="28.0" rx="14" fill="#052e16"/>
+<text x="262" y="381" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#4ade80" text-anchor="start">Verify-gated booking</text>
+<rect x="32.0" y="400.0" width="243.2" height="28.0" rx="14" fill="#3b2a06"/>
+<text x="46" y="419" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#fbbf24" text-anchor="start">Evals as a product discipline</text>
+</g>
+<g class="f" style="animation-delay:1.55s">
+<text x="32" y="472" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#8b949e" text-anchor="start">Engineer → product builder · from ACM/ICPC to agents in production</text>
+</g>
+<rect x="32" y="518" width="536" height="382" rx="18" fill="#161b22" stroke="#30363d"/>
+<g class="f" style="animation-delay:1.90s">
+<text x="56" y="556" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start">Booking call</text>
+<rect x="468.0" y="536.0" width="56.5" height="28.0" rx="14" fill="#0d1117"/>
+<text x="482" y="555" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#8b949e" text-anchor="start">demo</text>
+<rect x="58.0" y="589.0" width="15.3" height="6.0" rx="2" fill="#a5b4fc"/>
+<rect x="78.3" y="585.0" width="15.3" height="14.0" rx="2" fill="#a5b4fc"/>
+<rect x="98.7" y="581.0" width="15.3" height="22.0" rx="2" fill="#a5b4fc"/>
+<rect x="119.0" y="586.0" width="15.3" height="12.0" rx="2" fill="#a5b4fc"/>
+<rect x="139.3" y="578.0" width="15.3" height="28.0" rx="2" fill="#a5b4fc"/>
+<rect x="159.7" y="583.0" width="15.3" height="18.0" rx="2" fill="#a5b4fc"/>
+<rect x="180.0" y="587.5" width="15.3" height="9.0" rx="2" fill="#a5b4fc"/>
+<rect x="200.3" y="580.0" width="15.3" height="24.0" rx="2" fill="#a5b4fc"/>
+<rect x="220.7" y="584.0" width="15.3" height="16.0" rx="2" fill="#a5b4fc"/>
+<rect x="241.0" y="577.0" width="15.3" height="30.0" rx="2" fill="#a5b4fc"/>
+<rect x="261.3" y="586.0" width="15.3" height="12.0" rx="2" fill="#a5b4fc"/>
+<rect x="281.7" y="582.0" width="15.3" height="20.0" rx="2" fill="#a5b4fc"/>
+<rect x="302.0" y="588.0" width="15.3" height="8.0" rx="2" fill="#a5b4fc"/>
+<rect x="322.3" y="579.0" width="15.3" height="26.0" rx="2" fill="#a5b4fc"/>
+<rect x="342.7" y="585.0" width="15.3" height="14.0" rx="2" fill="#a5b4fc"/>
+<rect x="363.0" y="581.0" width="15.3" height="22.0" rx="2" fill="#a5b4fc"/>
+<rect x="383.3" y="587.0" width="15.3" height="10.0" rx="2" fill="#a5b4fc"/>
+<rect x="403.7" y="583.0" width="15.3" height="18.0" rx="2" fill="#a5b4fc"/>
+<rect x="424.0" y="578.0" width="15.3" height="28.0" rx="2" fill="#a5b4fc"/>
+<rect x="444.3" y="586.0" width="15.3" height="12.0" rx="2" fill="#a5b4fc"/>
+<rect x="464.7" y="589.0" width="15.3" height="6.0" rx="2" fill="#a5b4fc"/>
+<rect x="485.0" y="584.0" width="15.3" height="16.0" rx="2" fill="#a5b4fc"/>
+<rect x="505.3" y="580.0" width="15.3" height="24.0" rx="2" fill="#a5b4fc"/>
+<rect x="525.7" y="587.0" width="15.3" height="10.0" rx="2" fill="#a5b4fc"/>
+</g>
+<g class="f" style="animation-delay:2.20s">
+<rect x="56.0" y="622" width="342.1" height="66" rx="16" fill="#161b22" stroke="#30363d"/>
+<text x="72" y="649" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#e6edf3" text-anchor="start">Cho mình đặt 2 vé đi Hải Phòng sáng mai</text>
+<text x="72" y="671" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#e6edf3" text-anchor="start">nhé.</text>
+</g>
+<g class="f" style="animation-delay:3.00s">
+<rect x="209.9" y="702" width="334.1" height="66" rx="16" fill="#4f46e5"/>
+<text x="226" y="729" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#ffffff" text-anchor="start">Chuyến 7:30 còn chỗ. Mình kiểm tra ghế</text>
+<text x="226" y="751" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#ffffff" text-anchor="start">rồi mới xác nhận nhé.</text>
+</g>
+<g class="f" style="animation-delay:3.80s">
+<rect x="56.0" y="786.0" width="251.8" height="28.0" rx="14" fill="#0d1117"/>
+<text x="70" y="805" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#8b949e" text-anchor="start">◌ checking seat availability…</text>
+</g>
+<g class="f" style="animation-delay:4.60s">
+<rect x="56.0" y="824.0" width="298.1" height="28.0" rx="14" fill="#052e16"/>
+<text x="70" y="843" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#4ade80" text-anchor="start">✓ seat verified · booking confirmed</text>
+</g>
+<text x="56" y="872" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#8b949e" text-anchor="start">Fail-closed: the bot never confirms what it can't guarantee.</text>
+</svg>

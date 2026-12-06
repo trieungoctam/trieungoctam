@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="870" viewBox="0 0 600 870" role="img" aria-label="How I build: Problem. Start from the user problem, not the tech.; Ship. Get it in front of real users.; Measure. Transcript-observable metrics over dashboards nobody reads.; Iterate. Lint → simulate → refine → capture lessons. Then again. “A bot that resolves 80% of calls beats a clever architecture that resolves 60%.” Unit economics with stakeholders, token economics with engineers."><style>.f{animation:f .5s ease-out both}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){.f{animation:none}}</style><rect x="0.5" y="0.5" width="599" height="869" rx="22" fill="#0d1117" stroke="#30363d"/>
+<g class="f" style="animation-delay:0.15s">
+<rect x="24.0" y="24.0" width="552.0" height="117.0" rx="16" fill="#161b22" stroke="#30363d"/>
+<text x="46" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#a5b4fc" text-anchor="start">01</text>
+<text x="46" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="750" fill="#e6edf3" text-anchor="start">Problem</text>
+<text x="46" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#b1bac4" text-anchor="start">Start from the user problem, not the tech.</text>
+<path d="M300.0,145 L300.0,163 M294.0,157 L300.0,163 L306.0,157" stroke="#8b949e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g class="f" style="animation-delay:0.45s">
+<rect x="24.0" y="167.0" width="552.0" height="117.0" rx="16" fill="#161b22" stroke="#30363d"/>
+<text x="46" y="201" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#a5b4fc" text-anchor="start">02</text>
+<text x="46" y="231" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="750" fill="#e6edf3" text-anchor="start">Ship</text>
+<text x="46" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#b1bac4" text-anchor="start">Get it in front of real users.</text>
+<path d="M300.0,288 L300.0,306 M294.0,300 L300.0,306 L306.0,300" stroke="#8b949e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g class="f" style="animation-delay:0.75s">
+<rect x="24.0" y="310.0" width="552.0" height="117.0" rx="16" fill="#161b22" stroke="#30363d"/>
+<text x="46" y="344" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#a5b4fc" text-anchor="start">03</text>
+<text x="46" y="374" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="750" fill="#e6edf3" text-anchor="start">Measure</text>
+<text x="46" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#b1bac4" text-anchor="start">Transcript-observable metrics over dashboards nobody reads.</text>
+<path d="M300.0,431 L300.0,449 M294.0,443 L300.0,449 L306.0,443" stroke="#8b949e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g class="f" style="animation-delay:1.05s">
+<rect x="24.0" y="453.0" width="552.0" height="117.0" rx="16" fill="#161b22" stroke="#30363d"/>
+<text x="46" y="487" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#a5b4fc" text-anchor="start">04</text>
+<text x="46" y="517" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="750" fill="#e6edf3" text-anchor="start">Iterate</text>
+<text x="46" y="545" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#b1bac4" text-anchor="start">Lint → simulate → refine → capture lessons.</text>
+</g>
+<g class="f" style="animation-delay:1.35s">
+<text x="24" y="606" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#a5b4fc" text-anchor="start">and again, from what the transcripts say</text>
+</g>
+<g class="f" style="animation-delay:1.70s">
+<rect x="24.0" y="636.0" width="552.0" height="210.0" rx="18" fill="#1e1b4b"/>
+<rect x="24" y="636" width="6" height="210" rx="3" fill="#a5b4fc"/>
+<text x="56" y="682" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="start">A bot that resolves 80% of calls beats a</text>
+<text x="56" y="716" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="start">clever architecture that resolves 60%.</text>
+<rect x="56.0" y="758.0" width="274.9" height="28.0" rx="14" fill="#0d1117"/>
+<text x="70" y="777" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#a5b4fc" text-anchor="start">unit economics with stakeholders</text>
+<rect x="56.0" y="796.0" width="259.5" height="28.0" rx="14" fill="#0d1117"/>
+<text x="70" y="815" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#a5b4fc" text-anchor="start">token economics with engineers</text>
+</g>
+</svg>

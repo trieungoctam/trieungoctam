@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1166" viewBox="0 0 600 1166" role="img" aria-label="Shipped: Callbots for intercity buses. Problem: Intercity bus operators handle booking, routing and customer service by phone, in Vietnamese. Built: Designed and deployed the callbots, owning the loop: conversation design, prompt architecture and evaluation. Signal: Iterated on real call transcripts. Booking that never over-promises. Problem: A booking bot must never confirm a seat it can't guarantee. Built: Verify-gated completion: fail-closed admission control before any confirmation. Signal: Product thinking applied to AI reliability. Quality you can measure. Problem: AI product quality judged by vibes. Built: Structured audit frameworks: lint → simulate → refine → capture lessons. Signal: Prompts as product surfaces: versioned, tested, observable."><style>.f{animation:f .5s ease-out both}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){.f{animation:none}}</style><rect x="0.5" y="0.5" width="599" height="1165" rx="22" fill="#ffffff" stroke="#e4e7ec"/>
+<rect x="24" y="24" width="552" height="374" rx="18" fill="#f6f7f9" stroke="#e4e7ec"/>
+<g class="f" style="animation-delay:0.15s">
+<rect x="48.0" y="48.0" width="85.0" height="28.0" rx="14" fill="#eef2ff"/>
+<text x="62" y="67" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#4f46e5" text-anchor="start">VOICE AI</text>
+<text x="48" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="21" font-weight="750" fill="#111827" text-anchor="start">Callbots for intercity buses</text>
+<text x="48" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#6b7280" text-anchor="start">PROBLEM</text>
+<text x="48" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">Intercity bus operators handle booking, routing and customer</text>
+<text x="48" y="198" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">service by phone, in Vietnamese.</text>
+<text x="48" y="240" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#6b7280" text-anchor="start">WHAT I BUILT</text>
+<text x="48" y="264" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">Designed and deployed the callbots, owning the loop:</text>
+<text x="48" y="286" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">conversation design, prompt architecture and evaluation.</text>
+<text x="48" y="328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#6b7280" text-anchor="start">SIGNAL</text>
+<text x="48" y="352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#4f46e5" text-anchor="start">Iterated on real call transcripts.</text>
+</g>
+<rect x="24" y="418" width="552" height="352" rx="18" fill="#f6f7f9" stroke="#e4e7ec"/>
+<g class="f" style="animation-delay:0.45s">
+<rect x="48.0" y="442.0" width="56.5" height="28.0" rx="14" fill="#dcfce7"/>
+<text x="62" y="461" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#15803d" text-anchor="start">BIVA</text>
+<text x="48" y="510" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="21" font-weight="750" fill="#111827" text-anchor="start">Booking that never over-promises</text>
+<text x="48" y="546" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#6b7280" text-anchor="start">PROBLEM</text>
+<text x="48" y="570" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">A booking bot must never confirm a seat it can't guarantee.</text>
+<text x="48" y="612" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#6b7280" text-anchor="start">WHAT I BUILT</text>
+<text x="48" y="636" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">Verify-gated completion: fail-closed admission control before</text>
+<text x="48" y="658" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">any confirmation.</text>
+<text x="48" y="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#6b7280" text-anchor="start">SIGNAL</text>
+<text x="48" y="724" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#15803d" text-anchor="start">Product thinking applied to AI reliability.</text>
+</g>
+<rect x="24" y="790" width="552" height="352" rx="18" fill="#f6f7f9" stroke="#e4e7ec"/>
+<g class="f" style="animation-delay:0.75s">
+<rect x="48.0" y="814.0" width="63.6" height="28.0" rx="14" fill="#fef3c7"/>
+<text x="62" y="833" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#b45309" text-anchor="start">EVALS</text>
+<text x="48" y="882" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="21" font-weight="750" fill="#111827" text-anchor="start">Quality you can measure</text>
+<text x="48" y="918" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#6b7280" text-anchor="start">PROBLEM</text>
+<text x="48" y="942" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">AI product quality judged by vibes.</text>
+<text x="48" y="984" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#6b7280" text-anchor="start">WHAT I BUILT</text>
+<text x="48" y="1008" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">Structured audit frameworks: lint → simulate → refine → capture</text>
+<text x="48" y="1030" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">lessons.</text>
+<text x="48" y="1072" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#6b7280" text-anchor="start">SIGNAL</text>
+<text x="48" y="1096" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#b45309" text-anchor="start">Prompts as product surfaces: versioned, tested, observable.</text>
+</g>
+</svg>
